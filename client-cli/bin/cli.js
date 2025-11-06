@@ -42,12 +42,12 @@ socket.on("connect", () => {
 
 socket.on("registered", (msg) => {
   console.log("registered as:", msg.assigned);
-  console.log(`🌍 Public URL: ${msg.url}`);
+  console.log(`Public URL: ${msg.url}`);
 });
 
 socket.on("request", async (req) => {
   const { id, method, path, headers, bodyB64 } = req;
-  console.log("🔍 Raw path received from server:", JSON.stringify(path));
+  console.log("Raw path received from server:", JSON.stringify(path));
 
   try {
     const url = `http://127.0.0.1:${opts.port}${path}`;
@@ -70,7 +70,7 @@ socket.on("request", async (req) => {
       axiosConfig.data = Buffer.from(bodyB64, "base64");
     }
 
-    console.log("🔗 Final URL:", url);
+    console.log("Final URL:", url);
 
     const response = await axios(axiosConfig);
     const respBodyB64 = response.data
@@ -80,7 +80,7 @@ socket.on("request", async (req) => {
     console.log("Received response status:", response.status);
 
     if (response.status >= 300 && response.status < 400) {
-      console.log("🔁 Redirect detected:", response.headers.location);
+      console.log("Redirect detected:", response.headers.location);
     }
 
     socket.emit("response", {

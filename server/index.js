@@ -29,7 +29,7 @@ io.on("connection", (socket) => {
     const assigned = name || uuidv4().slice(0, 8);
     clients.set(assigned, socket);
     socket.tunnelName = assigned;
-    console.log(`✅ Client registered as ${assigned}`);
+    console.log(`Client registered as ${assigned}`);
 
     socket.emit("registered", {
       assigned,
@@ -39,7 +39,7 @@ io.on("connection", (socket) => {
 
   socket.on("disconnect", () => {
     if (socket.tunnelName) {
-      console.log(`❌ Client ${socket.tunnelName} disconnected`);
+      console.log(`Client ${socket.tunnelName} disconnected`);
       clients.delete(socket.tunnelName);
     }
   });
@@ -55,7 +55,6 @@ io.on("connection", (socket) => {
 
 app.use(express.raw({ type: "*/*", limit: "10mb" }));
 
-// ✅ Catch-all route
 app.all("{*any}", async (req, res) => {
   const host = req.headers.host || "";
   const subdomain = host.replace(`.${ROOT_DOMAIN}`, "");
@@ -102,11 +101,6 @@ app.all("{*any}", async (req, res) => {
   try {
     let { statusCode, headers, bodyB64 } = await promise;
 
-    // ==============================
-    // 🔧 REWRITE SECTION STARTS HERE
-    // ==============================
-
-    // 1️⃣ Redirect fix
     if (headers?.location) {
       try {
         const loc = new URL(
@@ -122,15 +116,14 @@ app.all("{*any}", async (req, res) => {
           loc.protocol = "https:";
           headers.location = loc.toString();
           console.log(
-            `🔁 Redirect rewritten for ${subdomain}: ${headers.location}`
+            `Redirect rewritten for ${subdomain}: ${headers.location}`
           );
         }
       } catch (err) {
-        console.warn("⚠️ Redirect rewrite failed:", err.message);
+        console.warn("Redirect rewrite failed:", err.message);
       }
     }
 
-    // 2️⃣ Cookie fix
     if (headers?.["set-cookie"]) {
       let cookies = headers["set-cookie"];
       if (!Array.isArray(cookies)) cookies = [cookies];
@@ -143,10 +136,9 @@ app.all("{*any}", async (req, res) => {
         }
         return cookie;
       });
-      console.log(`🍪 Cookie domain fixed for ${subdomain}`);
+      console.log(`Cookie domain fixed for ${subdomain}`);
     }
 
-    // 3️⃣ HTML rewrite
     if (bodyB64 && headers["content-type"]?.includes("text/html")) {
       let html = Buffer.from(bodyB64, "base64").toString("utf8");
       html = html.replace(
@@ -154,12 +146,8 @@ app.all("{*any}", async (req, res) => {
         `https://${subdomain}.${ROOT_DOMAIN}`
       );
       bodyB64 = Buffer.from(html).toString("base64");
-      console.log(`🧩 Rewrote HTML for ${subdomain}`);
+      console.log(`Rewrote HTML for ${subdomain}`);
     }
-
-    // ==============================
-    // 🔧 REWRITE SECTION ENDS HERE
-    // ==============================
 
     // Forward headers & response
     for (const [k, v] of Object.entries(headers || {})) {
@@ -181,6 +169,6 @@ app.all("{*any}", async (req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`🌍 Tunnel server listening on port ${PORT}`);
-  console.log(`🌐 Root domain: ${ROOT_DOMAIN}`);
+  console.log(`Tunnel server listening on port ${PORT}`);
+  console.log(`Root domain: ${ROOT_DOMAIN}`);
 });
